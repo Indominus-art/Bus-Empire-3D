@@ -1,35 +1,33 @@
-# Bus Empire 3D 🚌
+# Bus Empire 3D — Driver Career Prototype
 
-An original 3D East African bus-driving simulator prototype for mobile and PC.
+A mobile-first 3D East African coach-driving game prototype.
 
-## Vision
-- Traditional East African intercity bus styling and livery
-- Route-based passenger transport across Rwanda, Uganda, Kenya, Tanzania and South Sudan
-- Accessible mobile-first controls, with keyboard support for desktop
-- Lightweight browser prototype as the first development milestone
+## New direction
+The player is the driver, not a transport-company manager. Career begins as a new Trinity Express driver. The game supports both cockpit and exterior chase cameras.
 
-## Current prototype (v0.1)
-- Three.js 3D scene with road, hills, roadside trees and trading-centre buildings
-- Procedurally assembled East African-inspired coach bus
-- Follow camera, steering, acceleration and braking
-- Touch controls and keyboard controls
-- Demo route label: Kigali → Musanze (illustrative prototype scenery, not a geographic road map)
-
-## Play
-Open [index.html](./index.html) through GitHub Pages or a local static web server. The prototype loads Three.js from jsDelivr, so an internet connection is required.
-
-### GitHub Pages
-In the repository, open **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, then save. After deployment, the game will be available at the Pages URL shown there.
+## Current build
+- Trinity Express-inspired coach livery (illustrative fan prototype; not an official licensed model)
+- Driver cockpit with steering wheel, dashboard, gauges, mirrors and driver seat
+- Passenger seating visible in the coach
+- First-person cockpit and third-person exterior camera toggle
+- Mobile touch controls and PC keyboard controls
+- Kigali → Musanze training route scenery
+- Driver career start screen, trainee rank and starting cash display
 
 ## Controls
-- Mobile: on-screen ◀ / ▶, BRAKE and ACCEL buttons
-- PC: Arrow keys or WASD
+- Mobile: on-screen steering, brake and accelerator; VIEW toggles camera
+- PC: WASD or arrow keys; V toggles camera
+- HORN and LIGHTS buttons are prototype interactions
+
+## Run
+Open the GitHub Pages site after the Actions deployment completes. The game loads Three.js from jsDelivr and needs an internet connection.
 
 ## Roadmap
-1. Improve bus model and driving physics
-2. Add passenger stops, boarding and drop-off
-3. Add route selection, fares, fuel and career progression
-4. Add region-specific environments and routes
-5. Optimize and package Android and Windows builds
+1. Improve vehicle geometry and cabin detail using original/licensed 3D assets
+2. Add walk-around driver avatar and enter/exit bus
+3. Implement proper suspension, gearbox, braking, mirrors and road collision
+4. Add passengers, ticketing, luggage and scheduled stops
+5. Add verified East African routes and regional scenery
+6. Add driver reputation, salary, ranks and operator unlocks
 
-This is an original prototype. Country routes and scenery will be developed progressively and verified as the game grows.
+The current model is a procedural prototype, not a scanned real Trinity vehicle. Company branding is used as a concept reference only; obtain permission before public commercial release.
