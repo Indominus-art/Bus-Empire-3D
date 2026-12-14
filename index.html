@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bus Empire 3D — East Africa</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.panel{background:#101820d9;border:1px solid #ffffff24;border-radius:14px;padding:10px 13px;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005}.brand{font-weight:900;letter-spacing:1px;font-size:15px}.sub{font-size:11px;color:#b9c7d3;margin-top:2px}.stats{display:flex;gap:8px}.stat{text-align:center;min-width:65px}.value{font-size:19px;font-weight:800}.label{font-size:10px;color:#b9c7d3;text-transform:uppercase;letter-spacing:.7px}
+#message{align-self:center;text-align:center;font-size:12px;color:#fff;background:#101820b8;border-radius:20px;padding:7px 12px}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.steer{display:flex;gap:10px}.controls{display:flex;gap:10px;align-items:end}.control{pointer-events:auto;border:1px solid #ffffff55;background:#172b3ddd;color:white;border-radius:16px;min-width:62px;height:62px;font-size:24px;font-weight:800;touch-action:none;user-select:none;box-shadow:0 5px 0 #07111a}.control:active,.control.active{transform:translateY(3px);box-shadow:0 2px 0 #07111a;background:#e0a526;color:#14202b}.pedal{height:76px;min-width:72px;font-size:13px;letter-spacing:.5px}.gas{background:#147b55e8}.brake{background:#a33333e8}.hint{font-size:10px;color:#c4d0d8;text-align:center;margin-top:7px}
+@media(min-width:800px){#hud{padding:22px}.control{min-width:70px;height:66px}.pedal{height:78px;min-width:86px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="hud">
+ <div class="top">
+  <div class="panel"><div class="brand">🚌 BUS EMPIRE 3D</div><div class="sub">EAST AFRICA • PROTOTYPE 0.1</div></div>
+  <div class="panel stats"><div class="stat"><div class="value" id="speed">0</div><div class="label">km/h</div></div><div class="stat"><div class="value" id="gear">N</div><div class="label">gear</div></div><div class="stat"><div class="value" id="distance">0.0</div><div class="label">km</div></div></div>
+ </div>
+ <div id="message">DEMO ROUTE: KIGALI → MUSANZE · Follow the road</div>
+ <div class="bottom">
+  <div><div class="steer"><button class="control" data-control="left" aria-label="Steer left">◀</button><button class="control" data-control="right" aria-label="Steer right">▶</button></div><div class="hint">STEERING</div></div>
+  <div class="controls"><button class="control pedal brake" data-control="brake">BRAKE</button><button class="control pedal gas" data-control="gas">ACCEL</button></div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9e8);scene.fog=new THREE.Fog(0x91c9e8,75,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf1ff,0x6c754d,2));
+const sun=new THREE.DirectionalLight(0xfff1d2,2.4);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x63864b),roadMat=mat(0x343b40),lineMat=mat(0xf4e7bd),soil=mat(0x92764c),white=mat(0xf0eee6),black=mat(0x15191c),glass=new THREE.MeshStandardMaterial({color:0x183a4c,metalness:.25,roughness:.22}),yellow=mat(0xe7b52e),blue=mat(0x176c91),red=mat(0xb93631);
+function cube(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);
+cube(scene,10,.18,420,roadMat,0,0,-175);
+for(let z=25;z>-390;z-=12)cube(scene,.16,.025,5,lineMat,0,.105,z);
+for(const x of [-5.08,5.08])cube(scene,.18,.06,420,white,x,.08,-175);
+for(let side of [-1,1]){cube(scene,1,.12,420,soil,side*6,.0,-175)}
+// Distant green hills
+for(let i=0;i<18;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),grass);hill.scale.set(18+Math.random()*20,7+Math.random()*10,12+Math.random()*18);hill.position.set((i%2?1:-1)*(22+Math.random()*55),-1,-i*22-20);scene.add(hill)}
+// roadside trees and small trading centres
+const trunk=mat(0x68452b),leaf=mat(0x356b3b),roof=mat(0x8b4932),wall=mat(0xd4b98c);
+function tree(x,z){const g=new THREE.Group();cube(g,.35,2.1,.35,trunk,0,1,0);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,9,7),leaf);crown.position.y=2.5;crown.scale.set(1,1.1,1);crown.castShadow=true;g.add(crown);g.position.set(x,0,z);scene.add(g)}
+function shop(x,z){const g=new THREE.Group();cube(g,4,2.5,3,wall,0,1.25,0);const r=cube(g,4.5,.25,3.5,roof,0,2.65,0);g.position.set(x,0,z);scene.add(g)}
+for(let z=20;z>-400;z-=13){tree(-10-Math.random()*12,z);tree(10+Math.random()*12,z-5);if(Math.random()>.62){shop(-17-Math.random()*5,z-8);shop(17+Math.random()*5,z-14)}}
+// Bus model: stylised East African intercity coach
+const bus=new THREE.Group();scene.add(bus);
+cube(bus,2.85,1.15,7.6,yellow,0,1.35,0);cube(bus,2.72,.95,1.0,blue,0,2.38,-3.28);cube(bus,2.72,.9,1.0,blue,0,2.38,3.28);
+cube(bus,2.72,.9,5.55,blue,0,2.38,0);
+cube(bus,2.88,.16,7.7,white,0,2.94,0);
+cube(bus,2.9,.2,7.75,red,0,.82,0);
+// side window panels
+for(const s of [-1,1]){for(let z=-2.55;z<=2.56;z+=1.05){cube(bus,.035,.72,.82,glass,s*1.43,2.38,z)}cube(bus,.045,.09,5.7,yellow,s*1.45,1.72,0);cube(bus,.04,.09,5.8,red,s*1.46,1.05,0)}
+// front windscreen and grille
+cube(bus,2.35,.68,.04,glass,0,2.42,-3.81);cube(bus,1.2,.12,.05,black,0,1.35,-3.84);
+for(const x of [-.95,.95])cube(bus,.42,.25,.12,white,x,1.5,-3.88);
+cube(bus,.7,.12,.1,black,0,1.08,-3.89);
+// destination board and local livery accents
+cube(bus,1.25,.22,.06,black,0,2.91,-3.86);
+for(let i=0;i<5;i++)cube(bus,.12,.12,.05,[yellow,red,white,blue,yellow][i],-.45+i*.22,2.91,-3.9);
+const wheels=[];for(const x of [-1.48,1.48])for(const z of [-2.35,2.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,16),black);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);w.castShadow=true;bus.add(w);wheels.push(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.27,12),mat(0xb8bdc0,.4));hub.rotation.z=Math.PI/2;hub.position.set(x,.55,z);bus.add(hub)}
+bus.position.set(0,0,4);bus.rotation.y=Math.PI;
+const cameraOffset=new THREE.Vector3(0,5.2,11.5);let speed=0,steer=0,distance=0,heading=0;const pressed={left:false,right:false,gas:false,brake:false};const maxSpeed=28;
+document.querySelectorAll('[data-control]').forEach(b=>{const k=b.dataset.control;const down=e=>{e.preventDefault();pressed[k]=true;b.classList.add('active')};const up=e=>{e.preventDefault();pressed[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+addEventListener('keydown',e=>{const k={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake'}[e.key];if(k)pressed[k]=true});
+addEventListener('keyup',e=>{const k={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake'}[e.key];if(k)pressed[k]=false});
+const speedEl=document.getElementById('speed'),gearEl=document.getElementById('gear'),distEl=document.getElementById('distance');
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+if(pressed.gas)speed=Math.min(maxSpeed,speed+8*dt);else speed=Math.max(0,speed-1.25*dt);if(pressed.brake)speed=Math.max(0,speed-17*dt);
+const steerInput=(pressed.left?-1:0)+(pressed.right?1:0);steer=THREE.MathUtils.damp(steer,steerInput,5,dt);
+heading+=steer*speed*.008*dt;bus.rotation.y=Math.PI+heading;bus.position.x+=Math.sin(heading)*speed*dt*.55;bus.position.z-=Math.cos(heading)*speed*dt;
+bus.position.x=THREE.MathUtils.clamp(bus.position.x,-3.1,3.1);wheels.forEach(w=>w.rotation.x-=speed*dt*1.6);distance+=speed*dt/3600;
+const target=new THREE.Vector3(bus.position.x,2.5,bus.position.z);const desired=target.clone().add(new THREE.Vector3(Math.sin(heading)*cameraOffset.z,cameraOffset.y,Math.cos(heading)*cameraOffset.z));camera.position.lerp(desired,.09);camera.lookAt(target);
+speedEl.textContent=Math.round(speed*3.6);gearEl.textContent=speed<.5?'N':speed<8?'1':speed<15?'2':'3';distEl.textContent=distance.toFixed(1);
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body></html>
